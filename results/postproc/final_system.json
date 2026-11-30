@@ -1,0 +1,108 @@
+{
+ "name": "mix_new",
+ "members": [
+  [
+   "full_sq",
+   1
+  ],
+  [
+   "full_sq",
+   2
+  ],
+  [
+   "full_sq",
+   3
+  ],
+  [
+   "full_sq_iou",
+   1
+  ],
+  [
+   "full_sq_iou",
+   2
+  ],
+  [
+   "full_sq_iou",
+   3
+  ],
+  [
+   "full_aug",
+   1
+  ],
+  [
+   "full_aug",
+   2
+  ],
+  [
+   "full_aug",
+   3
+  ],
+  [
+   "full_sq_iou_aug",
+   1
+  ],
+  [
+   "full_sq_iou_aug",
+   2
+  ],
+  [
+   "full_sq_iou_aug",
+   3
+  ],
+  [
+   "full_pt",
+   1
+  ],
+  [
+   "full_pt",
+   2
+  ],
+  [
+   "full_pt",
+   3
+  ],
+  [
+   "full_sq_iou_pt",
+   1
+  ],
+  [
+   "full_sq_iou_pt",
+   2
+  ],
+  [
+   "full_sq_iou_pt",
+   3
+  ],
+  [
+   "full_sq_pt",
+   1
+  ],
+  [
+   "full_sq_pt",
+   2
+  ],
+  [
+   "full_sq_pt",
+   3
+  ],
+  [
+   "full_sq_iou_aug_pt",
+   1
+  ],
+  [
+   "full_sq_iou_aug_pt",
+   2
+  ],
+  [
+   "full_sq_iou_aug_pt",
+   3
+  ]
+ ],
+ "thr": 0.7,
+ "nms": 0.8,
+ "a": 0.1,
+ "b": 0,
+ "c": -0.2,
+ "r": 0,
+ "learned": null
+}

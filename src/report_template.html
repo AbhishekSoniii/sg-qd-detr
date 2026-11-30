@@ -1,0 +1,199 @@
+<meta charset="utf-8">
+<title>SG-QD-DETR Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~70ch) with wide figures; summary first, details after. */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --fg:#17202b; --muted:#5a6675; --line:#dde3ea;
+  --accent:#1d5fd1; --base:#8a94a3; --ref:#b9c1cc; --gt:#e2a92b; --hot:#c2410c; --good:#15803d;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9ef; --muted:#97a3b2; --line:#2a3441;
+  --accent:#6ea2ff; --base:#7d8898; --ref:#4a5562; --gt:#e7b44a; --hot:#fb8b4b; --good:#4ade80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d26; --fg:#e4e9ef; --muted:#97a3b2; --line:#2a3441;
+  --accent:#6ea2ff; --base:#7d8898; --ref:#4a5562; --gt:#e7b44a; --hot:#fb8b4b; --good:#4ade80; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+main{max-width:860px;margin:0 auto}
+.prose{max-width:68ch}
+h1,h2,h3{line-height:1.2;text-wrap:balance;font-weight:600}
+h1{font-size:2.1rem;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.35rem;margin:3rem 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.6rem 0 .4rem}
+p{margin:.5rem 0 .9rem}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.1rem;color:var(--fg)}
+header{padding-block:40px 8px}
+.strip{margin:18px 0 6px}
+.strip svg{width:100%;height:auto;display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kl{font:500 .72rem var(--mono);color:var(--muted);letter-spacing:.04em}
+.kv{font:600 1.9rem var(--sans);font-variant-numeric:tabular-nums;color:var(--accent);margin-top:2px}
+.ks{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin:12px 0}
+.change{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.change b{display:block;margin-bottom:4px}
+.tag{font:500 .72rem var(--mono);color:var(--hot)}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0;overflow-x:auto}
+.cap{font-size:.85rem;color:var(--muted);margin-top:6px}
+.chart{width:100%;height:auto;display:block;min-width:560px;font-family:var(--sans)}
+.chart text{fill:var(--fg);font-size:11px}
+.chart .tick,.chart .val{fill:var(--muted);font-size:10px;font-family:var(--mono)}
+.chart .leg{font-size:11px}
+.chart .lab.ours{font-weight:600}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .grid.zero{stroke:var(--muted)}
+.chart .k0{fill:var(--accent);opacity:.45}.chart .k1{fill:var(--accent)}.chart .k2{fill:var(--hot)}
+.chart rect.ref{fill:var(--ref);opacity:1}.chart rect.base{fill:var(--base)}
+.chart rect.k0.ref,.chart rect.k0.base{opacity:.55}
+.arch .box rect{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+.arch .box.new rect{stroke:var(--hot);stroke-width:2}
+.arch .box.sal rect{stroke:var(--gt);stroke-width:2}
+.arch .small{font-size:10px;fill:var(--muted)}
+.arch .hotlab{fill:var(--hot)}
+.arch .dim{fill:var(--muted)}
+.arch .edge{fill:none;stroke:var(--muted);stroke-width:1.3}
+.arch .edge.hot{stroke:var(--hot);stroke-width:2}
+.arch .arrowhead{fill:var(--muted)}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px}
+th{font:500 .74rem var(--mono);color:var(--muted);letter-spacing:.03em}
+tr.ours td{font-weight:600;color:var(--accent)}
+tr.ref td{color:var(--muted)}
+.sd{color:var(--muted);font-weight:400;font-size:.78em}
+ul{padding-left:1.2rem}li{margin:.25rem 0}
+code{font:.86em var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.note{border-left:3px solid var(--gt);padding:4px 12px;margin:12px 0;color:var(--fg)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0}
+dt{font:500 .85rem var(--mono);color:var(--muted)}dd{margin:0}
+@media (max-width:560px){h1{font-size:1.65rem}dl{grid-template-columns:1fr}}
+</style>
+
+<main>
+<header>
+  <div class=eyebrow>Audio Moment Retrieval · CASTELLA · DCASE 2026 Task 6</div>
+  <h1>SG-QD-DETR: letting saliency and the decoder talk to each other</h1>
+  <p class=lede>We took QD-DETR, the model behind the official DCASE 2026 audio moment retrieval baseline, and made its
+  "how relevant is each second" signal (saliency) steer the part that predicts start and end times (the decoder).
+  On the CASTELLA test set our best model improves R1@0.7 by <b>{{GAIN7}}</b> points, R1@0.5 by <b>{{GAIN5}}</b> and
+  mAP by <b>{{GAINM}}</b> over our QD-DETR baseline, with about 4% more parameters and {{SPEED}}.</p>
+  <div class=strip>
+    <svg viewBox="0 0 860 54" role="img" aria-label="example: finding a moment in a recording">
+      <rect x="0" y="16" width="860" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+      <rect x="18" y="16" width="475" height="22" fill="var(--base)" opacity=".18"/>
+      <rect x="552" y="16" width="145" height="22" fill="var(--base)" opacity=".18"/>
+      <rect x="765" y="16" width="95" height="22" fill="var(--gt)" opacity=".5"/>
+      <text x="255" y="31" font-size="10" fill="var(--muted)" text-anchor="middle">music, a man singing</text>
+      <text x="624" y="31" font-size="10" fill="var(--muted)" text-anchor="middle">music, a man singing</text>
+      <text x="0" y="11" font-size="11" fill="var(--muted)" font-family="var(--mono)">0:00</text>
+      <text x="860" y="11" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">3:10</text>
+      <text x="760" y="11" font-size="11" fill="var(--fg)" text-anchor="end">"Loud cheering and applause from a crowd" → 2:49–3:10</text>
+      <text x="0" y="52" font-size="10" fill="var(--muted)">Real CASTELLA validation example (rqfQRErjfk8): the human-marked moment for one question is highlighted.</text>
+    </svg>
+  </div>
+  {{KPIS}}
+</header>
+
+<section class=prose>
+<h2>1. The task</h2>
+<p>Given a long recording (CASTELLA clips are 1–5 minutes) and a question such as <i>"a man starts the car engine"</i>,
+return the start and end time of every matching moment. It is hard because the moments are short: on average a moment
+covers only about 8% of its recording, and each question has 2–3 separate moments.</p>
+<dl>
+ <dt>Data</dt><dd>CASTELLA, real YouTube audio with human-marked moments: 1,009 / 213 / 640 recordings, 2,182 / 352 / 1,347 questions (train / validation / test).</dd>
+ <dt>Input</dt><dd>Pre-computed MS-CLAP 2023 features: one 768-number vector per second of audio, and one per word of the question.</dd>
+ <dt>R1@0.5, R1@0.7</dt><dd>How often the model's top answer overlaps a true moment by at least 50% / 70% (overlap = intersection ÷ union).</dd>
+ <dt>mAP</dt><dd>Quality of the full ranked list of 10 answers, averaged over overlap thresholds 0.5 to 0.95.</dd>
+</dl>
+</section>
+
+<section>
+<h2>2. What we changed</h2>
+<p class=prose>QD-DETR has two halves that barely talk: a <b>saliency head</b> scores every second for relevance, and a
+<b>decoder</b> with 10 "moment queries" predicts start/end times. In the original, saliency is only a training aid and the
+decoder never sees it. We connected them, as you asked, in three places, plus one extra found during testing.
+The "Rounds 2–3" part of the results adds more ideas found by studying the errors (saliency-seeded queries, IoU-aware confidence,
+distractor-splicing augmentation and pre-training); they gave the biggest gains.</p>
+<div class=changes>
+ <div class=change><span class=tag>(1) saliency ↔ decoder</span><b>Two-way interaction</b>
+ (1a) Each decoder attention head adds a learned multiple of log-saliency to its attention scores, so it looks at relevant seconds first.
+ (1b) Each predicted moment's confidence is corrected by how much saliency it covers. That gradient also flows back and sharpens saliency.</div>
+ <div class=change><span class=tag>(2) saliency-mass heads</span><b>Attention heads driven by saliency mass</b>
+ For every query we measure the saliency mass inside its current guess (mean inside, mean outside, share of the total). A small network turns this into,
+ per head: how strongly to follow saliency, how tightly to stay near the guess, and how much that head's output counts.</div>
+ <div class=change><span class=tag>(3) cross-attention internals</span><b>Changes inside the text-to-audio cross-attention</b>
+ A learnable "nothing relevant" token that seconds can attend to (the attention not spent on it is a relevance signal fed to saliency),
+ a gate on the attention output, and a small temporal convolution so each second sees its neighbours.</div>
+ <div class=change><span class=tag>extra · CLAP prior</span><b>Zero-shot CLAP similarity as a prior</b>
+ Testing showed that plain CLAP text-audio similarity, with no training at all, is already strong. We feed it to the model as one extra input
+ channel and add it (with a learned weight) to saliency.</div>
+</div>
+<div class=fig>{{ARCH}}<div class=cap>Where the changes sit. Orange = new or changed; arrows (1a)/(1b) are the new saliency-decoder links.</div></div>
+</section>
+
+<section>
+<h2>3. How we tested it</h2>
+<ul class=prose>
+ <li><b>Fair baseline.</b> We re-implemented QD-DETR to match the official DCASE baseline: same layers, losses, matching, settings (200 epochs, lr 1e-4, batch 32) and evaluation code. Every change sits behind an on/off switch, so the baseline is the same code with everything switched off.</li>
+ <li><b>Repeats.</b> Every model was trained 3 times with different random seeds. Tables show mean ± spread. The best epoch is picked on validation; test is only looked at once per run.</li>
+ <li><b>Ablations.</b> Each change trained alone, then combined, to see which one does the work.</li>
+ <li><b>Training-free reference.</b> The "uniform sliding-window CLAP" idea from the original proposal: compare every second to the question in CLAP's shared space, then keep the high stretches. Tuned on validation only.</li>
+ <li><b>Real audio, end to end.</b> We downloaded 135 real recordings from ESC-50 (dogs, sirens, applause, glass breaking…) and mixed them into 12 two-minute soundscapes over rain/wind/sea/insect backgrounds, so the true times are known. 24 questions, run from raw audio through the same CLAP feature pipeline (checked against the official features: identical).</li>
+ <li><b>Code tests.</b> 10 unit tests: metrics against hand-computed answers, our attention against PyTorch's, mask/window maths, data targets, every variant runs forward and backward, train/val/test recordings don't overlap. All pass.</li>
+ <li><b>Significance.</b> Paired bootstrap over the 1,347 test questions (5,000 resamples): how likely is the gain just luck?</li>
+</ul>
+</section>
+
+<section>
+<h2>4. Results</h2>
+<div class=fig>{{CHART_MAIN}}<div class=cap>CASTELLA test set. Official numbers are reported values from the DCASE 2026 Task 6 baseline (CASTELLA-only training). Our rows are means over {{NSEEDS}} seeds.</div></div>
+<div class=prose>{{NOTE_RESULTS}}</div>
+<div class=tablewrap>{{MAIN_TABLE}}</div>
+
+<h3>Which change does the work?</h3>
+<div class=fig>{{CHART_DELTA}}<div class=cap>Change versus our QD-DETR baseline (mean over seeds), in points. Right of zero = better.</div></div>
+<div class=prose>{{NOTE_ABLATION}}</div>
+
+<h3>Is the gain real?</h3>
+<div class=tablewrap>{{SIG_TABLE}}</div>
+<div class=prose>{{NOTE_SIG}}</div>
+
+<h3>Free extra accuracy: ensemble + re-ranking</h3>
+<div class=prose>{{NOTE_POSTPROC_INTRO}}</div>
+<div class=tablewrap>{{POSTPROC_TABLE}}</div>
+<div class=prose>{{NOTE_POSTPROC}}</div>
+
+<h3>Rounds 2–3: more novelty after looking at the errors</h3>
+<div class=prose>{{NOTE_ROUND2_INTRO}}</div>
+<div class=tablewrap>{{ROUND2_TABLE}}</div>
+<div class=prose>{{NOTE_ROUND2}}</div>
+
+<h3>Real audio, from raw sound files</h3>
+<div class=tablewrap>{{REAL_TABLE}}</div>
+<div class=prose>{{NOTE_REAL}}</div>
+</section>
+
+<section class=prose>
+<h2>5. What we achieved</h2>
+{{NOTE_ACHIEVED}}
+
+<h2>6. Limits to keep in mind</h2>
+{{NOTE_LIMITS}}
+
+<h2>7. Next steps</h2>
+{{NOTE_NEXT}}
+
+<h2>8. Try it yourself</h2>
+<p>Everything is in the project folder. The demo app lets you upload any recording (or pick a real-audio test file), type a question,
+and see each model's answer, its saliency curve over time, and a playable clip of the top moment. A second tab browses all 1,347 CASTELLA test questions against the human labels.</p>
+<p><code>.venv/bin/python app.py</code> → open <code>http://127.0.0.1:7860</code><br>
+<code>.venv/bin/python tests/test_core.py</code> runs the tests · <code>src/train.py --variant full_clap --seed 1</code> retrains.</p>
+</section>
+</main>
