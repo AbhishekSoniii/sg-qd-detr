@@ -1,0 +1,12 @@
+# Python 3.12 (tested); install with:  python -m venv .venv && .venv/bin/pip install -r requirements.txt
+torch==2.15.0
+torchaudio==2.11.1
+numpy==1.26.4
+scipy==1.17.1
+scikit-learn==1.9.1
+soundfile==0.14.0
+librosa==0.10.2.post1
+matplotlib==3.11.2
+gradio==6.17.3
+msclap==1.3.4
+transformers==4.57.6
